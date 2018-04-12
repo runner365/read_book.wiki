@@ -54,4 +54,9 @@
 &emsp;&emsp;无论RR报文什么时候生成，当前最新的J(i)就应该被放入interarrival jitter字段中。<br/>
 &emsp;&emsp;LSR(Last sender report timestamp)，是最近收到发送方的RTCP SR报文中64位时间戳(NTP时间戳)中间的32位(有点变态，为什么是中间的32位)，如果没有SR收到，该字段填写0.<br/>
 &emsp;&emsp;DLSR(delay since last sender report)，单位是1/65536秒，是接收到最新SR报文和当前发送RR报文的时间差。如果没有收到SR报文，该字段为0。<br/>
-
+### 5.4.2 详解一下RR数据
+&emsp;&emsp;通过RR进行接收质量不仅对发送者有帮助，也对参与者和第三方管理有好处。通过RR的反馈，发送者可以调整发送速度。此外，其他的参与者能判断出问题出在本地还是，其他人的质量也如此，并且网络监控着可以通过RR的和其他RTCP报文得知网络的状况。<br/>
+&emsp;&emsp;发送者能通过RR中的LSR和DLSR字段计算出**RTT**(round-trip time 发送者与接受者之间网络来回耗时)。发送者接收到RR后，通过当前时间戳减去RR中的LSR字段，就得到发送SR和接收RR之间的时间差。然后，再减去RR中的DLSR，也就是去掉RR发送方内部接收RR和发送SR的时间差，这样就得到了RTT.<br/>
+**RTT= RTP发送方本地时间 - RR中LSR - RR中DLSR** <br/>
+(注意，这里的计算需要计算前统一一下时间单位) <br/>
+具体如图5.4所示:
