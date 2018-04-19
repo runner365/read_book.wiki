@@ -70,3 +70,20 @@
 &emsp;&emsp;发送者应该意识到，jitter字段是通过报文中的时间戳来标识的。如果发送者延迟发送某些报文，那么也会被记录到jitter中。关于视频报文，因为视频帧比较大，通常会被分成同一个时间戳的多包来发送，而不是单个打包一次发送。但这并不是个问题，因为jitter的测量本来就是要告诉接收者应该加入多大的接收buffer(这个接收buffer需要能容忍jitter和包间延迟)<br/>
 ## 5.5 RTCP SR: Sender Reports
 &emsp;&emsp;除了接收者报告外，RTCP协议也提供让音视频发送方传输发送者报告(SR)。SR提供发送音视频媒体信息，主要为了接收方能同步多个媒体流(比如说，音视频同步)<br/>
+### 5.5.1 SR格式
+&emsp;&emsp;发送者报告的包类型是200，格式如图5.5所示。除常规RTCP头外，含24个字节，当然24字节后可以跟其他的RR报文，数量有RC字段设置，同RR报文类似。SR和RR一起发送仅仅当发送者同时也是接受者。<br/>
+![RTCP SR format](https://github.com/runner365/read_book/blob/master/RTP_RTCP/pic/RTCP_SR.png)<br/>
+&emsp;&emsp;NTP时间戳是64位长度，表示SR的发送时刻。它是NTP时间戳格式，是从1900年1月1日到现在的秒数，高32位代表秒数，低32位表示秒的小数部分(这是64位的定点指，定点在32位上)。UNIX时间戳到NTP时间戳，需要加上2,208,988,800秒。<br/>
+具体计算方式: <br/>
+<pre>
+struct ntptime 
+{
+    unsigned int integer; //1900年以来的秒数
+    unsigned int fraction;//小数部份，单位是微秒数的4294.967296(=2^32/10^6)倍
+};
+#define JAN_1970 2208988800
+timeval到ntp时间戳的转换: 
+ntptime.integar=timeval.tv_sec+JAN_1970;
+ntptime.fraction=timeva.tv_usec* 0x100000000/1000000;
+</pre><br/>
+&emsp;&emsp;RTP的时间戳字段记录的时刻和NTP的时刻一致，但是单位是RTP报文时间戳单位。这个字段的值同RTP音视频流中时间戳字段值不一定一样，因为RTCP与RTP发送的时间不一定一样。见图5.6，显示SR报文时间戳的例子。SR报文有RTP时间戳，记录的是SR报文发送的时刻。
