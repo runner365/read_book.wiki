@@ -101,4 +101,9 @@ ntptime.fraction=timeva.tv_usec* 0x100000000/1000000;
 &emsp;&emsp;BYE的重要性对应用来说是种扩展。它直接表示成员离开RTP会话，但它也能对其他协议成员做关系参考。但是RTCP BYE不终结其他协议的会话。<br/>
 &emsp;&emsp;BYE的报文类型是203，具体格式如图5.10。RC字段表示有几个SSRC要离开。RC字段为0，有效但是没什么用。如果收到BYE报文，就知道BYE报文中的SSRC列表中的SSRC都离开会话，不在处理其对应的RTP/RTCP报文。当然，在收到BYE报文后继续保留在线状态一段时间，延迟对应数据的处理。<br/>
 ![RTCP BYE](https://github.com/runner365/read_book/blob/master/RTP_RTCP/pic/RTCP_BYE.png)<br/>
-
+&emsp;&emsp;本章后面的成员数据库会介绍状态维护的华庭，这和超时机制和RTCP BYE报文有关。<br/>
+&emsp;&emsp;BYT报文也包含了text可选字段，可用来表示离开会话原因描述，可以很方便的在用户界面上显示。text字段是可选的，但是程序肯定要接收它(及时不处理它)
+## 5.8 RTCP APP: Application-Defined RTCP Packets
+&emsp;&emsp;最后介绍的RTCP类型(APP)是可以应用自定义的扩展。报文类型是204，格式如图5.11。APP报文中packet name是一个4字节的字符串，每个字符都是ASCII码，区分大小写。推荐packet name用于标识改应用类型，当然也可以用subtype字段来表示应用类型。报文最后部分是应用自定义。<br/>
+![rtcp app format](https://github.com/runner365/read_book/blob/master/RTP_RTCP/pic/RTCP_APP_FORMAT.png)<br/>
+&emsp;&emsp;APP报文用于非标准的RTCP扩展，用作新特性的扩展。目的还是，开发者可以把APP用来尝试新的特性，并且如果某些新特性被广泛使用后再注册成新的报文类型。一些应用开发产生APP报文，程序应该丢弃不认识的APP报文<br/>
