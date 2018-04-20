@@ -1,3 +1,4 @@
+[原版英文书链接(RTP:Audio and video for the internet.pdf)](https://github.com/runner365/read_book/blob/master/RTP_RTCP/RTP%EF%BC%9AAudio%20and%20video%20for%20the%20Internet.pdf)
 ## 5.1 RTCP的组件
 &emsp;&emsp;一个RTCP的应用有3个部分: 报文结构、时间规则，和参与者数据库。<br/>
 有几种类型的RTCP报文。5种标准的报文类型会在5.3 RTCP报文格式中描述，并随后附有报文集成放入复合报文中被发送。验证RTCP报文正确性的算法会在报文有限性的章节中描述。<br/>
