@@ -86,4 +86,19 @@ timeval到ntp时间戳的转换:
 ntptime.integar=timeval.tv_sec+JAN_1970;
 ntptime.fraction=timeva.tv_usec* 0x100000000/1000000;
 </pre><br/>
-&emsp;&emsp;RTP的时间戳字段记录的时刻和NTP的时刻一致，但是单位是RTP报文时间戳单位。这个字段的值同RTP音视频流中时间戳字段值不一定一样，因为RTCP与RTP发送的时间不一定一样。见图5.6，显示SR报文时间戳的例子。SR报文有RTP时间戳，记录的是SR报文发送的时刻。
+&emsp;&emsp;RTP的时间戳字段记录的时刻和NTP的时刻一致，但是单位是RTP报文时间戳单位。这个字段的值同RTP音视频流中时间戳字段值不一定一样，因为RTCP与RTP发送的时间不一定一样。见图5.6，显示SR报文时间戳的例子。SR报文有RTP时间戳，记录的是SR报文发送的时刻，与发送的RTP报文时间戳是独立的。<br/>
+![SR TIMESTAMP](https://github.com/runner365/read_book/blob/master/RTP_RTCP/pic/SR%20TIMESTAMP.png)<br/>
+&emsp;&emsp;sender's packet count是某个SSRC从会话开始发送报文的个数。<br/>
+&emsp;&emsp;sender's octet count是某个SSRC从会话开始发送报文的字节数(不包括RTP头和pad)<br/>
+&emsp;#emsp;如果发送者改变SSRC，sender's packet count和octet count会被清理(比如发生崩溃)。如果源持续发送很长时间，这两个字段可能出现翻转，但是这不是个问题。字段最新值减去上次的值，如果拿结果去模32，结果应该是一个2的32次方内的数字，即使翻转了也在这个范围内。这两个字段能让接收者计算出发送端的平均数据量。</br>
+### 5.5.1 SR具体含义
+&emsp;&emsp;通过SR信息，接收方能在一个时间间隔计算出发送方的平均数据量和包量，即使没有收到具体的数据。平均数据量除以包量，就得到平均包大小。如果嘉定丢包是独立于包大小，用接收方实际收到的报文个数乘以平均包大小，就能得到平均的吞吐量。<br/>
+&emsp;&emsp;时间戳信息，就拿来产生RTP时钟与外部时钟(NTP clock)的关联。这对音视频同步有帮助，具体见第7章。
+## 5.6 RTCP SDES: Source Description
+&emsp;&emsp;这章的知识，在实际中暂时没有用到，先放一下。
+## 5.7 RTCP BYE: Membership Control
+&emsp;&emsp;RTCP通过RTCP BYE来提供比较松散的成员控制，BYE报文被用来表示成员离开会话。发送BYE报文，意味着有成员离开，或者成员SSRC改变--比如SSRC冲突，需要修改自己的SSRC来继续通信。BYE报文也是可能在传送中丢失，一些应用并不产生它；因此接受者必须提供超时机制，在一段时间后没有收到数据就认为会话结束，即使没有收到BYE报文。<br/>
+&emsp;&emsp;BYE的重要性对应用来说是种扩展。它直接表示成员离开RTP会话，但它也能对其他协议成员做关系参考。但是RTCP BYE不终结其他协议的会话。<br/>
+&emsp;&emsp;BYE的报文类型是203，具体格式如图5.10。RC字段表示有几个SSRC要离开。RC字段为0，有效但是没什么用。如果收到BYE报文，就知道BYE报文中的SSRC列表中的SSRC都离开会话，不在处理其对应的RTP/RTCP报文。当然，在收到BYE报文后继续保留在线状态一段时间，延迟对应数据的处理。<br/>
+![RTCP BYE](https://github.com/runner365/read_book/blob/master/RTP_RTCP/pic/RTCP_BYE.png)<br/>
+
