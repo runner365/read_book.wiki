@@ -108,3 +108,16 @@ ntptime.fraction=timeva.tv_usec* 0x100000000/1000000;
 &emsp;&emsp;最后介绍的RTCP类型(APP)是可以应用自定义的扩展。报文类型是204，格式如图5.11。APP报文中packet name是一个4字节的字符串，每个字符都是ASCII码，区分大小写。推荐packet name用于标识改应用类型，当然也可以用subtype字段来表示应用类型。报文最后部分是应用自定义。<br/>
 ![rtcp app format](https://github.com/runner365/read_book/blob/master/RTP_RTCP/pic/RTCP_APP_FORMAT.png)<br/>
 &emsp;&emsp;APP报文用于非标准的RTCP扩展，用作新特性的扩展。目的还是，开发者可以把APP用来尝试新的特性，并且如果某些新特性被广泛使用后再注册成新的报文类型。一些应用开发产生APP报文，程序应该丢弃不认识的APP报文<br/>
+# 9. 纠错机制
+## 9.3 重传
+&emsp;&emsp;如果接受者向发送者发送消息，索要丢失的报文，丢失的报文就能避免。对于纠错机制来说，重传是常规的方法，它能在各种场景中应用。当然重传也有其应用的局限性。重传并不是RTP标准协议的一部分；但是，RTP配套的文档也在发展中，它应用基于RTCP的框架来发送重传请求和其他的即时反馈机制。<br/>
+# 9.3.1 RTCP的重传机制
+&emsp;&emsp;因为RTP包括了基于RTCP通道的反馈机制，如RR和其他的数据，很子软的也就用RTCP通道来进行重传请求。需要两部分: <br/>
++ RTCP重传请求报文格式定义
++ 允许立即反馈的时间准则
+# 9.3.2 RTCP重传请求格式
+&emsp;&emsp;RTP配套体系中对于重传请求，定义了两种额外的RTCP报文：<br/>
++ 收包反馈: 反馈一组已经收到的报文
++ 丢包反馈: 最常用的是丢包反馈，向发送者报告一组丢失的报文
+&emsp;&emsp;丢包反馈格式(negative acknowledgment，今后简称NACK)，在图9.11中显示。NACK包含一个packeg identifier，其标识一个丢失的报文，其后面的字段bitmap of lost packets标识该报文后面16个报文哪几个丢失了，1代表丢失，0表示收到。即使收到NACK报文中bitmap字段中有0，发送者也不应该假想接受者已经收到该报文；只能确认到接受者当前并没有上报该RTP报文丢失。当接收到一个NACK，发送者应该重传NACK中标识丢失的RTP报文，虽然协议中没有强制这么做。<br/>
+![RTCP_NACK](https://github.com/runner365/read_book/blob/master/RTP_RTCP/pic/RTCP_NACK.png)<br/>
