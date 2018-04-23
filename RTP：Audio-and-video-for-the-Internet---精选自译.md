@@ -118,6 +118,6 @@ ntptime.fraction=timeva.tv_usec* 0x100000000/1000000;
 # 9.3.2 RTCP重传请求格式
 &emsp;&emsp;RTP配套体系中对于重传请求，定义了两种额外的RTCP报文：<br/>
 + 收包反馈: 反馈一组已经收到的报文
-+ 丢包反馈: 最常用的是丢包反馈，向发送者报告一组丢失的报文
++ 丢包反馈: 最常用的是丢包反馈，向发送者报告一组丢失的报文<br/>
 &emsp;&emsp;丢包反馈格式(negative acknowledgment，今后简称NACK)，在图9.11中显示。NACK包含一个packeg identifier，其标识一个丢失的报文，其后面的字段bitmap of lost packets标识该报文后面16个报文哪几个丢失了，1代表丢失，0表示收到。即使收到NACK报文中bitmap字段中有0，发送者也不应该假想接受者已经收到该报文；只能确认到接受者当前并没有上报该RTP报文丢失。当接收到一个NACK，发送者应该重传NACK中标识丢失的RTP报文，虽然协议中没有强制这么做。<br/>
 ![RTCP_NACK](https://github.com/runner365/read_book/blob/master/RTP_RTCP/pic/RTCP_NACK.png)<br/>
