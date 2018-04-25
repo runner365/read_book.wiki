@@ -11,7 +11,7 @@
 开始自学英文文档方式，一点点的深入，一边提高英文能力，一边理解各种协议和具体实现。<br/>
 
 ## 1.1 RTP/RTCP
-**RTP：Audio and video for the Internet.pdf**这本书比较全面的介绍RTP/RTCP协议在互联网中的应用，通过对关键章节的翻译，逐步深入理解RTP/RTCP协议。
+**RTP：Audio and video for the Internet.pdf**，这本书比较全面的介绍RTP/RTCP协议在互联网中的应用，通过对关键章节的翻译，逐步深入理解RTP/RTCP协议。
 ## 1.1.1 英文自译
 原文: [RTP/RTCP for internet](https://github.com/runner365/read_book/blob/master/RTP_RTCP/RTP%EF%BC%9AAudio%20and%20video%20for%20the%20Internet.pdf)<br>
 自译: [RTP/RTCP for internet精选翻译](https://github.com/runner365/read_book/wiki/RTP%EF%BC%9AAudio-and-video-for-the-Internet---%E7%B2%BE%E9%80%89%E8%87%AA%E8%AF%91)<br/>
