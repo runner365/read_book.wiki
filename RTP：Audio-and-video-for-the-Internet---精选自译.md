@@ -121,3 +121,7 @@ ntptime.fraction=timeva.tv_usec* 0x100000000/1000000;
 + 丢包反馈: 最常用的是丢包反馈，向发送者报告一组丢失的报文<br/>
 &emsp;&emsp;丢包反馈格式(negative acknowledgment，今后简称NACK)，在图9.11中显示。NACK包含一个packeg identifier，其标识一个丢失的报文，其后面的字段bitmap of lost packets标识该报文后面16个报文哪几个丢失了，1代表丢失，0表示收到。即使收到NACK报文中bitmap字段中有0，发送者也不应该假想接受者已经收到该报文；只能确认到接受者当前并没有上报该RTP报文丢失。当接收到一个NACK，发送者应该重传NACK中标识丢失的RTP报文，虽然协议中没有强制这么做。<br/>
 ![RTCP_NACK](https://github.com/runner365/read_book/blob/master/RTP_RTCP/pic/RTCP_NACK.png)<br/>
+&emsp;&emsp;ACK格式如图9.12所示。ACK报文包含RTP sequnece，其代表已经收到的RTP报恩，和bitmap或后面的报文个数。如果R设置1，表示后面的报文个数，如果R设置0，表示bitmap后面15个具体哪几个已经也收到了。这两个选择允许ACK针对少量丢失(R=1)，和ACK分散的丢失(R=0)。<br/>
+![RTCP_ACK](https://github.com/runner365/read_book/blob/master/RTP_RTCP/pic/RTCP_ACK.png)<br/>
+&emsp;&emsp;ACK和NACK用哪一个取决于具体修复算法和期望的机制。ACK表示部分报文收到了;发送者认为其他的丢失了。相反，NACK表示部分报文丢失了，而其他的报文也许收到，也许没收到(比如，当某个重要报文丢失需要重传，接受者针对这个报文发送NACK，但忽略其他不重要的报文信息)。<br/>
+&emsp;&emsp;这样的反馈报文的发送也是作为RTCP组合报文的一部分，同其他的RTCP报文一样。反馈报文放在组合报文的最后，如在SR/RR和SDES后面。(见第五章，RTCP，具体RTCP格式介绍)<br/>
